@@ -3,15 +3,14 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 
 export default defineConfigWithVueTs(
   {
-    ignores: ['dist/**', 'node_modules/**', 'mock-api/db.json'],
+    ignores: ['dist/**', 'node_modules/**', 'mock-api/db.json', 'backend/**'],
   },
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
   {
     rules: {
-      // Im Starter-Code bewusst nur Warnung – darf gern verschärft werden.
-      '@typescript-eslint/no-explicit-any': 'warn',
-      'no-console': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-console': 'error',
     },
   },
   {
@@ -21,6 +20,13 @@ export default defineConfigWithVueTs(
   {
     files: ['**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
-    languageOptions: { globals: { require: 'readonly', module: 'readonly', __dirname: 'readonly', process: 'readonly' } },
+    languageOptions: {
+      globals: {
+        require: 'readonly',
+        module: 'readonly',
+        __dirname: 'readonly',
+        process: 'readonly',
+      },
+    },
   },
 )
