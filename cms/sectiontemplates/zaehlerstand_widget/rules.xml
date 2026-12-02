@@ -1,2 +1,67 @@
 <RULES>
+  <!-- Überschrift: Pflichtfeld -->
+  <RULE>
+    <WITH>
+      <NOT>
+        <PROPERTY source="st_headline" name="EMPTY"/>
+      </NOT>
+    </WITH>
+    <DO>
+      <VALIDATION scope="SAVE">
+        <PROPERTY source="st_headline" name="VALID"/>
+        <MESSAGE lang="*" text="Bitte geben Sie eine Überschrift ein."/>
+      </VALIDATION>
+    </DO>
+  </RULE>
+
+  <!-- Überschrift: maximal 80 Zeichen -->
+  <RULE>
+    <WITH>
+      <NOT>
+        <GREATER_THAN>
+          <PROPERTY source="st_headline" name="LENGTH"/>
+          <NUMBER>80</NUMBER>
+        </GREATER_THAN>
+      </NOT>
+    </WITH>
+    <DO>
+      <VALIDATION scope="SAVE">
+        <PROPERTY source="st_headline" name="VALID"/>
+        <MESSAGE lang="*" text="Die Überschrift darf maximal 80 Zeichen lang sein."/>
+      </VALIDATION>
+    </DO>
+  </RULE>
+
+  <!-- Energieart: Pflichtfeld -->
+  <RULE>
+    <WITH>
+      <NOT>
+        <PROPERTY source="st_energy_type" name="EMPTY"/>
+      </NOT>
+    </WITH>
+    <DO>
+      <VALIDATION scope="SAVE">
+        <PROPERTY source="st_energy_type" name="VALID"/>
+        <MESSAGE lang="*" text="Bitte wählen Sie eine Energieart (Gas oder Strom) aus."/>
+      </VALIDATION>
+    </DO>
+  </RULE>
+
+  <!-- Erfolgsmeldung: maximal 200 Zeichen -->
+  <RULE>
+    <WITH>
+      <NOT>
+        <GREATER_THAN>
+          <PROPERTY source="st_success_message" name="LENGTH"/>
+          <NUMBER>200</NUMBER>
+        </GREATER_THAN>
+      </NOT>
+    </WITH>
+    <DO>
+      <VALIDATION scope="SAVE">
+        <PROPERTY source="st_success_message" name="VALID"/>
+        <MESSAGE lang="*" text="Die Erfolgsmeldung darf maximal 200 Zeichen lang sein."/>
+      </VALIDATION>
+    </DO>
+  </RULE>
 </RULES>

@@ -1,13 +1,53 @@
 <CMS_MODULE>
-  <CMS_INPUT_TEXT name="headline" hFill="yes">
+  <CMS_INPUT_TEXT name="st_headline" hFill="yes" singleLine="yes" useLanguages="no">
     <LANGINFOS>
-      <LANGINFO lang="*" label="Headline"/>
+      <LANGINFO lang="*" label="Überschrift" description="Überschrift des Zählerstand-Absatzes (Pflichtfeld, max. 80 Zeichen)."/>
     </LANGINFOS>
   </CMS_INPUT_TEXT>
 
-  <CMS_INPUT_TEXTAREA name="st_text">
+  <CMS_INPUT_DOM name="st_text" hFill="yes" rows="4" useLanguages="no">
     <LANGINFOS>
-      <LANGINFO lang="*" label="Text"/>
+      <LANGINFO lang="*" label="Einleitungstext" description="Optionaler kurzer Einleitungstext mit einfacher Formatierung."/>
     </LANGINFOS>
-  </CMS_INPUT_TEXTAREA>
+  </CMS_INPUT_DOM>
+
+  <CMS_INPUT_RADIOBUTTON name="st_energy_type" allowEmpty="no" gridWidth="2" hFill="yes" useLanguages="no">
+    <ENTRIES>
+      <ENTRY value="gas">
+        <LANGINFOS>
+          <LANGINFO lang="*" label="Gas"/>
+        </LANGINFOS>
+      </ENTRY>
+      <ENTRY value="strom">
+        <LANGINFOS>
+          <LANGINFO lang="*" label="Strom"/>
+        </LANGINFOS>
+      </ENTRY>
+    </ENTRIES>
+    <LANGINFOS>
+      <LANGINFO lang="*" label="Energieart" description="Energieart für die angezeigten Zähler (Pflichtfeld)."/>
+    </LANGINFOS>
+  </CMS_INPUT_RADIOBUTTON>
+
+  <CMS_INPUT_TOGGLE name="st_show_history" allowEmpty="no" hFill="yes" singleLine="yes" type="checkbox" useLanguages="no">
+    <LANGINFOS>
+      <LANGINFO lang="*" label="Verlauf anzeigen" description="Legt fest, ob die Tabelle mit bisherigen Zählerständen angezeigt wird."/>
+    </LANGINFOS>
+    <OFF>
+      <LANGINFOS>
+        <LANGINFO lang="*" label="Nein"/>
+      </LANGINFOS>
+    </OFF>
+    <ON>
+      <LANGINFOS>
+        <LANGINFO lang="*" label="Ja"/>
+      </LANGINFOS>
+    </ON>
+  </CMS_INPUT_TOGGLE>
+
+  <CMS_INPUT_TEXT name="st_success_message" hFill="yes" singleLine="yes" useLanguages="no">
+    <LANGINFOS>
+      <LANGINFO lang="*" label="Erfolgsmeldung" description="Optionale Meldung nach erfolgreichem Absenden (max. 200 Zeichen). Bleibt das Feld leer, zeigt das Widget einen Standardtext."/>
+    </LANGINFOS>
+  </CMS_INPUT_TEXT>
 </CMS_MODULE>
