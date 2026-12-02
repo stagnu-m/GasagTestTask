@@ -126,232 +126,232 @@
 </template>
 
 <script lang="ts">
-let nextWidgetInstance = 0
+let nextWidgetInstance = 0;
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue'
-import type { EnergyType, Meter, Reading } from '../types/meter'
+import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue';
+import type { EnergyType, Meter, Reading } from '../types/meter';
 import {
   createReading,
   fetchMeters,
   fetchReadings,
   getApiErrorMessage,
   isAbortError,
-} from '../services/meterApi'
+} from '../services/meterApi';
 import {
   formatMeterNumber,
   formatReadDate,
   formatReadingSource,
   formatReadingValue,
-} from '../utils/format'
-import { sortReadingsDesc, validateReadingInput } from '../utils/readingValidation'
-import { DEFAULT_SUCCESS_MESSAGE } from '../utils/widgetConfig'
+} from '../utils/format';
+import { sortReadingsDesc, validateReadingInput } from '../utils/readingValidation';
+import { DEFAULT_SUCCESS_MESSAGE } from '../utils/widgetConfig';
 
 interface Props {
-  energyType?: EnergyType
-  showHistory?: boolean
-  successMessage?: string
+  energyType?: EnergyType;
+  showHistory?: boolean;
+  successMessage?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   energyType: undefined,
   showHistory: true,
   successMessage: DEFAULT_SUCCESS_MESSAGE,
-})
+});
 
-const widgetInstance = ++nextWidgetInstance
-const meterSelectId = `${useId()}-${widgetInstance}`
-const readingInputId = `${useId()}-${widgetInstance}`
-const readingHintId = `${useId()}-${widgetInstance}`
-const readingErrorId = `${useId()}-${widgetInstance}`
+const widgetInstance = ++nextWidgetInstance;
+const meterSelectId = `${useId()}-${widgetInstance}`;
+const readingInputId = `${useId()}-${widgetInstance}`;
+const readingHintId = `${useId()}-${widgetInstance}`;
+const readingErrorId = `${useId()}-${widgetInstance}`;
 
-const meters = ref<Meter[]>([])
-const selectedMeterId = ref<number | null>(null)
-const readings = ref<Reading[]>([])
-const newValue = ref('')
+const meters = ref<Meter[]>([]);
+const selectedMeterId = ref<number | null>(null);
+const readings = ref<Reading[]>([]);
+const newValue = ref('');
 
-const isLoadingMeters = ref(false)
-const isLoadingReadings = ref(false)
-const isSubmitting = ref(false)
+const isLoadingMeters = ref(false);
+const isLoadingReadings = ref(false);
+const isSubmitting = ref(false);
 
-const metersError = ref<string | null>(null)
-const readingsError = ref<string | null>(null)
-const submitError = ref<string | null>(null)
-const submitSuccess = ref<string | null>(null)
+const metersError = ref<string | null>(null);
+const readingsError = ref<string | null>(null);
+const submitError = ref<string | null>(null);
+const submitSuccess = ref<string | null>(null);
 
-let metersAbortController: AbortController | null = null
-let readingsAbortController: AbortController | null = null
-let submitAbortController: AbortController | null = null
+let metersAbortController: AbortController | null = null;
+let readingsAbortController: AbortController | null = null;
+let submitAbortController: AbortController | null = null;
 
 const currentMeter = computed<Meter | null>(
   () => meters.value.find((meter) => meter.id === selectedMeterId.value) ?? null,
-)
+);
 
-const sortedReadings = computed<Reading[]>(() => sortReadingsDesc(readings.value))
+const sortedReadings = computed<Reading[]>(() => sortReadingsDesc(readings.value));
 
-const latestReading = computed<Reading | null>(() => sortedReadings.value[0] ?? null)
+const latestReading = computed<Reading | null>(() => sortedReadings.value[0] ?? null);
 
 const effectiveSuccessMessage = computed<string>(
   () => props.successMessage?.trim() || DEFAULT_SUCCESS_MESSAGE,
-)
+);
 
 const readingDescribedBy = computed<string>(() =>
   submitError.value ? `${readingHintId} ${readingErrorId}` : readingHintId,
-)
+);
 
 async function loadMeters(): Promise<void> {
-  metersAbortController?.abort()
-  const controller = new AbortController()
-  metersAbortController = controller
+  metersAbortController?.abort();
+  const controller = new AbortController();
+  metersAbortController = controller;
 
-  isLoadingMeters.value = true
-  metersError.value = null
+  isLoadingMeters.value = true;
+  metersError.value = null;
 
   try {
-    const loadedMeters = await fetchMeters(props.energyType, controller.signal)
+    const loadedMeters = await fetchMeters(props.energyType, controller.signal);
     if (metersAbortController !== controller) {
-      return
+      return;
     }
 
-    meters.value = loadedMeters
+    meters.value = loadedMeters;
     if (loadedMeters.length === 0) {
-      selectedMeterId.value = null
-      readings.value = []
-      return
+      selectedMeterId.value = null;
+      readings.value = [];
+      return;
     }
 
-    const stillAvailable = loadedMeters.some((meter) => meter.id === selectedMeterId.value)
+    const stillAvailable = loadedMeters.some((meter) => meter.id === selectedMeterId.value);
     if (!stillAvailable) {
-      selectedMeterId.value = loadedMeters[0].id
+      selectedMeterId.value = loadedMeters[0].id;
     }
   } catch (error) {
     if (isAbortError(error)) {
-      return
+      return;
     }
     metersError.value = getApiErrorMessage(
       error,
       'Zähler konnten nicht geladen werden. Bitte versuche es erneut.',
-    )
+    );
   } finally {
     if (metersAbortController === controller) {
-      isLoadingMeters.value = false
+      isLoadingMeters.value = false;
     }
   }
 }
 
 async function loadReadings(meterId: number): Promise<void> {
-  readingsAbortController?.abort()
-  const controller = new AbortController()
-  readingsAbortController = controller
+  readingsAbortController?.abort();
+  const controller = new AbortController();
+  readingsAbortController = controller;
 
-  isLoadingReadings.value = true
-  readingsError.value = null
+  isLoadingReadings.value = true;
+  readingsError.value = null;
 
   try {
-    const loadedReadings = await fetchReadings(meterId, controller.signal)
+    const loadedReadings = await fetchReadings(meterId, controller.signal);
     if (readingsAbortController !== controller) {
-      return
+      return;
     }
-    readings.value = loadedReadings
+    readings.value = loadedReadings;
   } catch (error) {
     if (isAbortError(error)) {
-      return
+      return;
     }
     readingsError.value = getApiErrorMessage(
       error,
       'Ablesungen konnten nicht geladen werden. Bitte versuche es erneut.',
-    )
+    );
   } finally {
     if (readingsAbortController === controller) {
-      isLoadingReadings.value = false
+      isLoadingReadings.value = false;
     }
   }
 }
 
 function reloadReadings(): void {
   if (selectedMeterId.value !== null) {
-    void loadReadings(selectedMeterId.value)
+    void loadReadings(selectedMeterId.value);
   }
 }
 
 watch(selectedMeterId, (nextMeterId) => {
-  submitAbortController?.abort()
-  submitAbortController = null
-  isSubmitting.value = false
+  submitAbortController?.abort();
+  submitAbortController = null;
+  isSubmitting.value = false;
 
-  newValue.value = ''
-  submitError.value = null
-  submitSuccess.value = null
-  readingsError.value = null
-  readings.value = []
+  newValue.value = '';
+  submitError.value = null;
+  submitSuccess.value = null;
+  readingsError.value = null;
+  readings.value = [];
 
   if (nextMeterId !== null) {
-    void loadReadings(nextMeterId)
+    void loadReadings(nextMeterId);
   } else {
-    readingsAbortController?.abort()
-    isLoadingReadings.value = false
+    readingsAbortController?.abort();
+    isLoadingReadings.value = false;
   }
-})
+});
 
 async function handleSubmit(): Promise<void> {
   if (!currentMeter.value || isSubmitting.value || isLoadingReadings.value) {
-    return
+    return;
   }
 
-  submitError.value = null
-  submitSuccess.value = null
+  submitError.value = null;
+  submitSuccess.value = null;
 
-  const validation = validateReadingInput(newValue.value, latestReading.value?.value ?? null)
+  const validation = validateReadingInput(newValue.value, latestReading.value?.value ?? null);
   if (!validation.valid) {
-    submitError.value = validation.error
-    return
+    submitError.value = validation.error;
+    return;
   }
 
-  const targetMeterId = currentMeter.value.id
-  submitAbortController?.abort()
-  const controller = new AbortController()
-  submitAbortController = controller
-  isSubmitting.value = true
+  const targetMeterId = currentMeter.value.id;
+  submitAbortController?.abort();
+  const controller = new AbortController();
+  submitAbortController = controller;
+  isSubmitting.value = true;
 
   try {
     const created = await createReading(
       targetMeterId,
       { value: validation.value },
       controller.signal,
-    )
+    );
 
     if (submitAbortController !== controller || selectedMeterId.value !== targetMeterId) {
-      return
+      return;
     }
 
-    readings.value = sortReadingsDesc([created, ...readings.value])
-    newValue.value = ''
-    submitSuccess.value = effectiveSuccessMessage.value
+    readings.value = sortReadingsDesc([created, ...readings.value]);
+    newValue.value = '';
+    submitSuccess.value = effectiveSuccessMessage.value;
   } catch (error) {
     if (isAbortError(error)) {
-      return
+      return;
     }
     submitError.value = getApiErrorMessage(
       error,
       'Der Zählerstand konnte nicht übermittelt werden. Bitte versuche es erneut.',
-    )
+    );
   } finally {
     if (submitAbortController === controller) {
-      isSubmitting.value = false
+      isSubmitting.value = false;
     }
   }
 }
 
 onMounted(() => {
-  void loadMeters()
-})
+  void loadMeters();
+});
 
 onUnmounted(() => {
-  metersAbortController?.abort()
-  readingsAbortController?.abort()
-  submitAbortController?.abort()
-})
+  metersAbortController?.abort();
+  readingsAbortController?.abort();
+  submitAbortController?.abort();
+});
 </script>
 
 <style scoped>
