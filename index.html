@@ -9,32 +9,56 @@
       body { margin: 0; font-family: system-ui, sans-serif; color: #1a1a1a; background: #f6f7f9; }
       header { background: #004b87; color: #fff; padding: 16px 24px; font-weight: 600; }
       main { max-width: 960px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; }
+      .zaehlerstand-teaser {
+        background: #e5f0f9;
+        padding: 20px;
+        border-radius: 8px;
+      }
+      .zaehlerstand-teaser__headline {
+        margin: 0 0 8px;
+        color: #004b87;
+      }
+      .zaehlerstand-teaser__text {
+        margin: 0 0 16px;
+      }
+      .zaehlerstand-teaser__text p {
+        margin: 0;
+      }
     </style>
   </head>
   <body>
     <!--
       Diese Seite simuliert eine vom CMS (FirstSpirit) generierte Seite.
-      Das Markup der beiden Absätze unten entspricht der Ausgabe der AKTUELLEN
-      Absatzvorlage aus cms/sectiontemplates/zaehlerstand_widget/ – mit zwei
-      Instanzen auf derselben Seite.
+      Das Markup der beiden Absätze unten entspricht der Ausgabe von
+      cms/sectiontemplates/zaehlerstand_widget/output_html.fs – mit zwei
+      unterschiedlich konfigurierten Instanzen auf derselben Seite.
     -->
     <header>GASAG Kundenportal · lokale Vorschau</header>
     <main>
-      <!-- Absatz 1: Absatzvorlage "Zählerstand-Widget" -->
-      <div class="teaser" style="background:#e5f0f9;padding:20px">
-        <h2>Zählerstand melden</h2>
-        <p>Melde uns deinen aktuellen Gaszählerstand – so bekommst du eine genaue Abrechnung.</p>
-        <div id="zaehlerstand-widget"></div>
-        <script type="module" src="/src/main.ts"></script>
-      </div>
+      <!-- Absatz 1: Gaszähler mit Einleitungstext, Historie und eigener Erfolgsmeldung -->
+      <section class="zaehlerstand-teaser">
+        <h2 class="zaehlerstand-teaser__headline">Zählerstand melden</h2>
+        <div class="zaehlerstand-teaser__text">
+          <p>Melde uns deinen aktuellen Gaszählerstand – so bekommst du eine genaue Abrechnung.</p>
+        </div>
+        <div
+          data-zaehlerstand-widget
+          data-energy-type="gas"
+          data-show-history="true"
+          data-success-message="Danke! Wir haben deinen Gaszählerstand erhalten."
+        ></div>
+      </section>
 
-      <!-- Absatz 2: Absatzvorlage "Zählerstand-Widget" -->
-      <div class="teaser" style="background:#e5f0f9;padding:20px">
-        <h2>Stromzähler ablesen</h2>
-        <p>Auch für deinen Stromzähler kannst du den Stand hier direkt übermitteln.</p>
-        <div id="zaehlerstand-widget"></div>
-        <script type="module" src="/src/main.ts"></script>
-      </div>
+      <!-- Absatz 2: Stromzähler ohne Einleitungstext, ohne Historientabelle, Standard-Erfolgsmeldung -->
+      <section class="zaehlerstand-teaser">
+        <h2 class="zaehlerstand-teaser__headline">Stromzähler ablesen</h2>
+        <div
+          data-zaehlerstand-widget
+          data-energy-type="strom"
+          data-show-history="true"
+        ></div>
+      </section>
     </main>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
