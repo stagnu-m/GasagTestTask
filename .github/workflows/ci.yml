@@ -6,27 +6,57 @@ on:
 
 jobs:
   frontend-and-cms:
+    name: Frontend & CMS
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run check:xml
-      - run: npm run build
+      - id: lint
+        run: npm run lint
+      - id: typecheck
+        run: npm run typecheck
+      - id: test
+        run: npx vitest run --reporter=default --reporter=json --outputFile=/tmp/vitest-results.json
+      - id: xml
+        run: npm run check:xml
+      - id: build
+        run: npm run build
+      - name: Publish Frontend & CMS Summary
+        if: always()
+        env:
+          STEP_LINT: ${{ steps.lint.outcome }}
+          STEP_TYPECHECK: ${{ steps.typecheck.outcome }}
+          STEP_TEST: ${{ steps.test.outcome }}
+          STEP_XML: ${{ steps.xml.outcome }}
+          STEP_BUILD: ${{ steps.build.outcome }}
+        run: node scripts/ci-summary.mjs frontend /tmp/vitest-results.json
 
   backend:
+    name: Backend (.NET 10)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet restore backend/ZaehlerstandProxy.sln
-      - run: dotnet build backend/ZaehlerstandProxy.sln --no-restore --configuration Release
-      - run: dotnet test backend/ZaehlerstandProxy.sln --no-build --configuration Release
+      - id: restore
+        run: dotnet restore backend/ZaehlerstandProxy.sln
+      - id: build
+        run: dotnet build backend/ZaehlerstandProxy.sln --no-restore --configuration Release
+      - id: test
+        run: >-
+          dotnet test backend/ZaehlerstandProxy.sln --no-build --configuration Release
+          --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=backend-results.trx"
+          --results-directory /tmp/dotnet-test-results
+      - name: Publish Backend Summary
+        if: always()
+        env:
+          STEP_RESTORE: ${{ steps.restore.outcome }}
+          STEP_BUILD: ${{ steps.build.outcome }}
+          STEP_TEST: ${{ steps.test.outcome }}
+        run: node scripts/ci-summary.mjs backend /tmp/dotnet-test-results/backend-results.trx
